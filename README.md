@@ -1,89 +1,99 @@
-# <img src="https://raw.githubusercontent.com/pipery-dev/pipery-docker-ci/main/assets/icon.png" width="28" align="center" /> Pipery Docker CI
+# Pipery Docker CI
 
-Reusable GitHub Action for a complete Docker CI pipeline with structured logging via [Pipery](https://pipery.dev).
+CI pipeline for Docker: lint (hadolint), SAST, SCA, build, test, versioning, push image, reintegration
 
-[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Pipery%20Docker%20CI-blue?logo=github)](https://github.com/marketplace/actions/pipery-docker-ci)
-[![Version](https://img.shields.io/badge/version-1.0.0-blue)](CHANGELOG.md)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+## Status
+
+- Owner: `pipery-dev`
+- Repository: `pipery-docker-ci`
+- Marketplace category: `continuous-integration`
+- Current version: `1.1.0`
 
 ## Usage
 
 ```yaml
-name: CI
-on: [push, pull_request]
+name: Example
+on: [push]
 
 jobs:
-  ci:
+  run-action:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pipery-dev/pipery-docker-ci@v1
         with:
-          image_name: ghcr.io/${{ github.repository }}
-          registry_username: ${{ github.actor }}
-          registry_password: ${{ secrets.GITHUB_TOKEN }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          project_path: .
+          config_file: 
+          dockerfile: Dockerfile
+          image_name: 
+          image_tag: latest
+          registry: ghcr.io
+          registry_username: 
+          registry_password: 
+          skip_sast: false
+          skip_sca: false
+          skip_lint: false
+          skip_build: false
+          tests_path: 
+          skip_test: false
+          skip_versioning: false
+          skip_packaging: false
+          skip_release: false
+          skip_reintegration: false
+          version_bump: patch
+          github_token: 
+          log_file: pipery.jsonl
+          build_args: 
+          platforms: linux/amd64
 ```
-
-## Pipeline steps
-
-| Step | Tool | Skip input |
-|---|---|---|
-| Lint | Hadolint | `skip_lint` |
-| SAST | Trivy (config scan) | `skip_sast` |
-| SCA | Trivy (image scan) | `skip_sca` |
-| Build | `docker build` | `skip_build` |
-| Test | Container smoke test | `skip_test` |
-| Version | Semantic version bump | `skip_versioning` |
-| Package | Image tagging | `skip_packaging` |
-| Release | Registry push + SHA tag | `skip_release` |
-| Reintegrate | Merge back to default branch | `skip_reintegration` |
 
 ## Inputs
 
-| Name | Default | Description |
-|---|---|---|
-| `project_path` | `.` | Path to the project source tree. |
-| `config_file` | `` | Path to a Pipery config file. |
-| `dockerfile` | `Dockerfile` | Dockerfile name relative to `project_path`. |
-| `image_name` | `` | Docker image name (e.g. `ghcr.io/org/app`). |
-| `image_tag` | `latest` | Tag for the built image. |
-| `registry` | `ghcr.io` | Container registry host. |
-| `registry_username` | `` | Registry login username. |
-| `registry_password` | `` | Registry login password or token. |
-| `build_args` | `` | Comma-separated `VAR=val` build args. |
-| `platforms` | `linux/amd64` | Platforms to build for. |
-| `tests_path` | `` | Command or script run inside the container for testing. |
-| `version_bump` | `patch` | Version bump type: `patch`, `minor`, or `major`. |
-| `github_token` | `` | GitHub token for reintegration. |
-| `log_file` | `pipery.jsonl` | Path to the JSONL structured log file. |
-| `skip_sast` | `false` | Skip the SAST step. |
-| `skip_sca` | `false` | Skip the SCA step. |
-| `skip_lint` | `false` | Skip the Hadolint step. |
-| `skip_build` | `false` | Skip the Docker build step. |
-| `skip_test` | `false` | Skip the container smoke test. |
-| `skip_versioning` | `false` | Skip the versioning step. |
-| `skip_packaging` | `false` | Skip image tagging. |
-| `skip_release` | `false` | Skip the registry push. |
-| `skip_reintegration` | `false` | Skip the reintegration step. |
+| Name | Required | Default | Description |
+| --- | --- | --- | --- |
+| `project_path` | no | `.` | Path to the project source tree. |
+| `config_file` | no | `` | Path to a config file for the action. |
+| `dockerfile` | no | `Dockerfile` | Dockerfile name relative to project_path. |
+| `image_name` | no | `` | Name of the Docker image to build. |
+| `image_tag` | no | `latest` | Tag for the Docker image. |
+| `registry` | no | `ghcr.io` | Container registry host. |
+| `registry_username` | no | `` | Username for registry login. |
+| `registry_password` | no | `` | Password or token for registry login. |
+| `skip_sast` | no | `false` | Skip the SAST step. |
+| `skip_sca` | no | `false` | Skip the SCA step. |
+| `skip_lint` | no | `false` | Skip the hadolint step. |
+| `skip_build` | no | `false` | Skip the Docker build step. |
+| `tests_path` | no | `` | Command or script to run inside the container for testing. Defaults to a smoke test. |
+| `skip_test` | no | `false` | Skip the container smoke test step. |
+| `skip_versioning` | no | `false` | Skip the versioning step. |
+| `skip_packaging` | no | `false` | Skip the packaging (image tagging) step. |
+| `skip_release` | no | `false` | Skip the release (registry push) step. |
+| `skip_reintegration` | no | `false` | Skip the reintegration step. |
+| `version_bump` | no | `patch` | Version bump type: patch, minor, or major. |
+| `github_token` | no | `` | GitHub token for reintegration. |
+| `log_file` | no | `pipery.jsonl` | Path to the JSONL log file. |
+| `build_args` | no | `` | Comma-separated list of build args in VAR=val format. |
+| `platforms` | no | `linux/amd64` | Platforms to build for. |
 
-## About Pipery
+## Outputs
 
-<img src="https://avatars.githubusercontent.com/u/270923927?s=32" width="22" align="center" /> [**Pipery**](https://pipery.dev) is an open-source CI/CD observability platform. Every step script runs under **psh** (Pipery Shell), which intercepts all commands and emits structured JSONL events — giving you full visibility into your pipeline without any manual instrumentation.
-
-- Browse logs in the [Pipery Dashboard](https://github.com/pipery-dev/pipery-dashboard)
-- Find all Pipery actions on [GitHub Marketplace](https://github.com/marketplace?q=pipery&type=actions)
-- Source code: [pipery-dev](https://github.com/pipery-dev)
+No outputs.
 
 ## Development
 
+This repository is managed with `pipery-tooling`.
+
 ```bash
-# Run the action locally against test-project/
 pipery-actions test --repo .
-
-# Regenerate docs
 pipery-actions docs --repo .
-
-# Dry-run release
 pipery-actions release --repo . --dry-run
 ```
+
+By default, `pipery-actions test --repo .` executes the action against `test-project` and validates `pipery.jsonl`.
+
+## Marketplace Release Flow
+
+1. Update the implementation and changelog.
+2. Run `pipery-actions release --repo .`.
+3. Push the created git tag and major tag alias.
+4. Publish the GitHub release.
